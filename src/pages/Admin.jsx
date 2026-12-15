@@ -8,7 +8,7 @@ import RequestsTable from '../components/admin/RequestsTable'
 import SearchFilterBar from '../components/admin/SearchFilterBar'
 import StatsCards from '../components/admin/StatsCards'
 
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin'
+const ADMIN_PASSWORD = import.meta.env.ADMIN_KEY || 'admin'
 
 const STATUS_OPTIONS = ['drafting', 'filing', 'numbering', 'completed']
 
