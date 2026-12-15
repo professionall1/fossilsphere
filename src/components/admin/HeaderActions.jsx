@@ -1,7 +1,6 @@
 import { Download, LogOut, RefreshCw } from 'lucide-react'
-import toast from 'react-hot-toast'
 
-export default function HeaderActions({ loading, loadData, exportCSV, setAuthenticated }) {
+export default function HeaderActions({ loading, loadData, exportCSV, onLogout }) {
   const buttonClass = 'inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-bold shadow-sm transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:cursor-not-allowed disabled:opacity-60 sm:px-4'
 
   return (
@@ -26,7 +25,7 @@ export default function HeaderActions({ loading, loadData, exportCSV, setAuthent
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> <span>Refresh</span>
         </button>
         <button
-          onClick={() => { localStorage.removeItem('admin_auth'); setAuthenticated(false); toast.success('Logged out') }}
+          onClick={onLogout}
           className={`${buttonClass} border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100`}
         >
           <LogOut className="h-4 w-4" /> <span>Logout</span>

@@ -25,7 +25,10 @@ VITE_WHATSAPP_NUMBER=919876543210
 BREVO_SMTP_LOGIN=ab5d67001@smtp-brevo.com
 BREVO_SMTP_KEY=your_brevo_smtp_key
 NOTIFY_EMAIL=professionall.india@gmail.com
+ADMIN_KEY=choose_a_long_unique_admin_password
 ```
+
+`ADMIN_KEY` is read only by the `/api/admin-auth` serverless function. Do not rename it to `VITE_ADMIN_KEY` or `VITE_ADMIN_PASSWORD`; Vite-prefixed values are included in browser code. Redeploy after changing the value in Vercel. Admin sessions use an HttpOnly cookie and expire after 8 hours.
 
 ## Google Sheets Setup
 

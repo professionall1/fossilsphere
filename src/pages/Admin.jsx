@@ -8,8 +8,6 @@ import RequestsTable from '../components/admin/RequestsTable'
 import SearchFilterBar from '../components/admin/SearchFilterBar'
 import StatsCards from '../components/admin/StatsCards'
 
-const ADMIN_PASSWORD = import.meta.env.ADMIN_KEY || 'admin'
-
 const STATUS_OPTIONS = ['drafting', 'filing', 'numbering', 'completed']
 
 const SERVICE_STATUS_OPTIONS = {
@@ -37,9 +35,8 @@ function createIndexedRows(rows) {
 }
 
 export default function Admin() {
-  const [authenticated, setAuthenticated] = useState(() => {
-    return localStorage.getItem('admin_auth') === 'true'
-  })
+  const [authenticated, setAuthenticated] = useState(false)
+  const [checkingSession, setCheckingSession] = useState(true)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [activeTab, setActiveTab] = useState('pricing')
@@ -51,14 +48,57 @@ export default function Admin() {
   const [filterStatus, setFilterStatus] = useState('all')
   const [dateRange, setDateRange] = useState('all')
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault()
-    if (password === ADMIN_PASSWORD) {
-      setAuthenticated(true)
-      localStorage.setItem('admin_auth', 'true')
-      toast.success('Welcome, Admin!')
-    } else {
-      toast.error('Incorrect password')
+    try {
+      const response = await fetch('/api/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', password }),
+      })
+      const result = await response.json()
+      if (response.ok && result.authenticated) {
+        setAuthenticated(true)
+        setPassword('')
+        toast.success('Welcome, Admin!')
+      } else {
+        toast.error(result.error || 'Incorrect password')
+      }
+    } catch {
+      toast.error('Unable to verify password. Please try again.')
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/admin-auth')
+      .then(response => response.json())
+      .then(result => {
+        if (active) setAuthenticated(Boolean(result.authenticated))
+      })
+      .catch(() => {
+        if (active) setAuthenticated(false)
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' }),
+      })
+    } catch {
+      // Clear the local view even if the logout request cannot reach the server.
+    } finally {
+      setAuthenticated(false)
+      toast.success('Logged out')
     }
   }
 
@@ -229,6 +269,10 @@ export default function Admin() {
     }
   }, [authenticated, loadData])
 
+  if (checkingSession) {
+    return <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 pt-14 sm:pt-16" role="status">Checking admin session…</div>
+  }
+
   if (!authenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 pt-14 sm:pt-16">
@@ -286,7 +330,7 @@ export default function Admin() {
           loading={loading}
           loadData={() => loadData(true)}
           exportCSV={exportCSV}
-          setAuthenticated={setAuthenticated}
+          onLogout={handleLogout}
         />
 
         <StatsCards pricingData={pricingData} homeData={homeData} trackingData={trackingData} />
